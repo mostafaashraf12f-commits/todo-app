@@ -8,6 +8,7 @@
 
 Before **every single commit and PR**, check these:
 
+- [ ] **Write-First Rule:** For any new pattern in JS/TS/SQL you haven't written before, write the first one yourself (with guidance) before handing repetitive ones off to AI.
 - [ ] **Explain every line:** If AI wrote (or helped write) a line of code and you cannot explain what it does and *why* it's there, **do not commit or merge it**.
 - [ ] **One small feature at a time:** Commit after each working step (small, focused commits—never one giant commit at the end).
 - [ ] **Check official docs for auth/security:** Whenever you touch auth, RLS, or validation, verify against the official Supabase / Next.js docs.
