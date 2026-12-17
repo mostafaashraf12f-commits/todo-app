@@ -2,10 +2,10 @@ export type TodoPriority = 'low' | 'medium' | 'high';
 export interface Todo{
     id: string;
     title: string;
-    description: string;
+    description: string | null;
     is_completed: boolean;
     priority: TodoPriority;
-    due_at: string;
+    due_at: string | null;
     created_at: string;
     updated_at: string;
 }
