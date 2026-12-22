@@ -24,3 +24,8 @@ CREATE TRIGGER trg_todos_updated_at
 BEFORE UPDATE ON public.todos
 FOR EACH ROW
 EXECUTE FUNCTION public.set_updated_at();
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.todos TO anon, authenticated; 
+-- Temporary anon access for Phases 3–4; revoked in Phase 5A when Auth + RLS are added
+
+ALTER TABLE public.todos DISABLE ROW LEVEL SECURITY;
