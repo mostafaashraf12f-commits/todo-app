@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Todo } from "@/types/todo";
 import { getTodos } from "@/lib/api/todos";
 import AddTodoForm from "./AddTodoForm";
+import TodoItem from "./TodoItem";
 
 export default function TodoApp() {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -44,6 +45,15 @@ export default function TodoApp() {
   function handleTodoCreated(newTodo: Todo) {
     setTodos((prev) => [newTodo, ...prev]);
   }
+
+  function handleTodoUpdated(updated: Todo){
+    setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+  }
+
+  function handleTodoDeleted(deletedId: string){
+    setTodos((prev) => prev.filter((t) => t.id !== deletedId));
+  }
+
 
   return (
     <div className="space-y-6">
@@ -88,48 +98,12 @@ export default function TodoApp() {
             </div>
             <ul className="space-y-3">
               {todos.map((todo) => (
-                <li
+                <TodoItem
                   key={todo.id}
-                  className="group flex items-start justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-slate-300 hover:shadow-sm"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={
-                        todo.is_completed
-                          ? "font-medium text-slate-400 line-through"
-                          : "font-medium text-slate-900"
-                      }
-                    >
-                      {todo.title}
-                    </p>
-                    {todo.description && (
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                        {todo.description}
-                      </p>
-                    )}
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
-                      todo.priority === "high"
-                        ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80"
-                        : todo.priority === "medium"
-                          ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80"
-                          : "bg-slate-100 text-slate-700 ring-1 ring-slate-200/80"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        todo.priority === "high"
-                          ? "bg-rose-500"
-                          : todo.priority === "medium"
-                            ? "bg-amber-500"
-                            : "bg-slate-400"
-                      }`}
-                    />
-                    {todo.priority}
-                  </span>
-                </li>
+                  todo={todo}
+                  onUpdated={handleTodoUpdated}
+                  onDeleted={handleTodoDeleted}
+                />
               ))}
             </ul>
           </>

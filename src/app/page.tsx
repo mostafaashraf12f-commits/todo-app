@@ -16,7 +16,7 @@ export default function Home() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             My Todos
           </h1>
-          <p className="text-sm text-slate-500">hello Mariam ;)</p>
+          <p className="text-sm text-slate-500">a start of something big (praying emoji)</p>
         </header>
         <TodoApp />
       </div>

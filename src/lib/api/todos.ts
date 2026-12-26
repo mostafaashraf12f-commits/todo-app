@@ -1,4 +1,4 @@
-import type { CreateTodoInput, Todo } from "@/types/todo";
+import type { CreateTodoInput, Todo, UpdateTodoInput } from "@/types/todo";
 
 export async function getTodos(): Promise<Todo[]> {
     const response = await fetch("/api/todos");
@@ -33,4 +33,32 @@ export async function createTodo(input: CreateTodoInput): Promise<Todo> {
 
     return body.data;   
     
+}
+
+export async function updateTodo(id: string, input: UpdateTodoInput): Promise<Todo> {
+    const response = await fetch(`/api/todos/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) })
+    let body : {data?: Todo; error?: string} | null = null;
+    try {
+        body = await response.json();
+    }
+    catch{}
+    if(!response.ok){
+        throw new Error(body?.error ?? "Failed to update todo");
+    }
+    else if (!body?.data){
+        throw new Error("Unexpected response from server");
+    }
+     return body.data;
+
+}
+
+export async function deleteTodo(id: string): Promise<void> {
+    const response = await fetch(`/api/todos/${encodeURIComponent(id)}`, { method: "DELETE" });
+    let body: { error?: string } | null = null;
+    try {
+      body = await response.json();
+    }
+    catch{}
+    if (!response.ok)
+        throw new Error(body?.error ?? "Failed to delete todo");
 }
