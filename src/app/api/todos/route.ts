@@ -101,8 +101,6 @@ export async function POST(request: NextRequest){
         else
             due_at = new Date(raw.due_at).toISOString();
     }
-    // TODO (Bite 2 - Step 2B):
-    // Pass `user_id: user.id` inside `.insert({ ... })` below (NEVER read `user_id` from `raw`!).
      const query = supabase.from("todos").insert({user_id: user.id, title, description, priority, due_at }).select().single();
       const { data, error } = await query;
    if (error){
