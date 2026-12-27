@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest){
+   // 0. Authenticate FIRST before validating or touching the database
+   const supabase = await createClient();
+   const {data: {user}, error: authError} = await supabase.auth.getUser();
+   
+if (authError || !user){ return NextResponse.json({ error: "Unauthorized" }, { status: 401 });}
    // 1. Read optional query params from the URL (e.g. ?status=active&priority=high&search=milk&sort=due_at)
    const param = request.nextUrl.searchParams;
    const status = param.get("status") ?? "all";
@@ -24,7 +29,6 @@ export async function GET(request: NextRequest){
     }
 
    // 3. Build the Supabase query dynamically based on which filters were provided
-   const supabase = await createClient();
    let query = supabase.from("todos").select("*");
    if(status === "active"){
     query = query.eq("is_completed", false);
@@ -53,6 +57,11 @@ export async function GET(request: NextRequest){
 }
 
 export async function POST(request: NextRequest){
+    // 0. Authenticate FIRST before reading/validating the request body
+    const supabase = await createClient();
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if(authError || !user){return NextResponse.json({ error: "Unauthorized" }, { status: 401 });}
     const VALID_PRIORITY = ["low", "medium", "high"];
     let body: unknown;
     try{
@@ -69,7 +78,6 @@ export async function POST(request: NextRequest){
     const title = raw.title.trim();
     if(raw.title.trim().length > 120 ||raw.title.trim().length < 1)
         return NextResponse.json({ error: "Title is required and must be 1-120 characters" }, {status: 400})
-    const supabase = await createClient();
     let description: string | null = null;
     if(raw.description !== undefined && raw.description !== null)
        if(typeof raw.description !== "string" ||raw.description.length > 500){
@@ -93,7 +101,9 @@ export async function POST(request: NextRequest){
         else
             due_at = new Date(raw.due_at).toISOString();
     }
-     const query = supabase.from("todos").insert({ title, description, priority, due_at }).select().single();
+    // TODO (Bite 2 - Step 2B):
+    // Pass `user_id: user.id` inside `.insert({ ... })` below (NEVER read `user_id` from `raw`!).
+     const query = supabase.from("todos").insert({user_id: user.id, title, description, priority, due_at }).select().single();
       const { data, error } = await query;
    if (error){
     console.error("POST/api/todos error:", error);

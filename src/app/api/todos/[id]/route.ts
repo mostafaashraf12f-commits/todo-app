@@ -6,10 +6,14 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export async function DELETE(  _request: NextRequest,  { params }: { params: Promise<{ id: string }> })
 {
+    const supabase = await createClient();
+
+    const {data: {user}, error: authError} = await supabase.auth.getUser();
+    if (authError || !user){ return NextResponse.json({ error: "Unauthorized" }, { status: 401 });}
+
     const {id} = await params;
     if (!UUID_REGEX.test(id))
         return NextResponse.json({error: "Invalid todo id"}, {status: 400});
-    const supabase = await createClient();
     const query = supabase.from("todos").delete().eq("id", id).select("id").maybeSingle();
     const {data, error} = await query;
     if(error){
@@ -28,6 +32,12 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const supabase = await createClient();
+
+     const {data: {user}, error: authError} = await supabase.auth.getUser();
+    if (authError || !user){ return NextResponse.json({ error: "Unauthorized" }, { status: 401 });}
+
+    
   const { id } = await params;
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: "Invalid todo id" }, { status: 400 });
@@ -95,7 +105,6 @@ export async function PATCH(
   if(Object.keys(updates).length === 0)
      return NextResponse.json({ error: "No updatable fields provided" }, {status: 400});
 
-  const supabase = await createClient();
   const query = supabase.from("todos").update(updates).eq("id",id).select().maybeSingle();
   const { data, error } = await query;
  

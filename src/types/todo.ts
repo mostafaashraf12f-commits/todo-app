@@ -11,6 +11,7 @@ export interface TodoQueryParams {
 
 export interface Todo{
     id: string;
+    user_id: string;
     title: string;
     description: string | null;
     is_completed: boolean;
