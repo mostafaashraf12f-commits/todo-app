@@ -34,7 +34,27 @@ export async function proxy(request: NextRequest) {
 
   // Refreshes expired access tokens via the refresh token cookie so Server
   // Components and Route Handlers receive a valid session.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+  const isApiRoute = pathname.startsWith("/api");
+  const isLoginPage = pathname === "/login";
+
+  // Never redirect `/api/*` — API routes must return JSON 401, not an HTML redirect.
+  if (!isApiRoute) {
+    if (!user && !isLoginPage) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    if (user && isLoginPage) {
+      const redirectResponse = NextResponse.redirect(new URL("/", request.url));
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie);
+      });
+      return redirectResponse;
+    }
+  }
 
   return supabaseResponse;
 }

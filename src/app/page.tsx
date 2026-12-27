@@ -1,3 +1,4 @@
+import AuthBar from "@/components/AuthBar";
 import TodoApp from "@/components/TodoApp";
 
 export default function Home() {
@@ -9,9 +10,12 @@ export default function Home() {
       />
       <div className="relative mx-auto max-w-2xl space-y-8">
         <header className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/80 px-3 py-1 text-xs font-medium text-indigo-700 shadow-xs backdrop-blur-xs">
-            <span className="h-2 w-2 rounded-full bg-indigo-500" />
-            Workspace
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/80 px-3 py-1 text-xs font-medium text-indigo-700 shadow-xs backdrop-blur-xs">
+              <span className="h-2 w-2 rounded-full bg-indigo-500" />
+              Workspace
+            </div>
+            <AuthBar />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             My Todos
