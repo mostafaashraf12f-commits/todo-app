@@ -6,6 +6,7 @@ import { deleteTodo, updateTodo } from "@/lib/api/todos";
 
 interface TodoItemProps {
   todo: Todo;
+  nowMs: number | null;
   onUpdated: (todo: Todo) => void;
   onDeleted: (id: string) => void;
 }
@@ -28,7 +29,15 @@ function formatDueAt(iso: string): string {
   }).format(date);
 }
 
-export default function TodoItem({ todo, onUpdated, onDeleted }: TodoItemProps) {
+function isTodoOverdue(todo: Todo, nowMs: number | null): boolean {
+  if (nowMs === null || todo.is_completed || todo.due_at === null) {
+    return false;
+  }
+  const dueMs = Date.parse(todo.due_at);
+  return !Number.isNaN(dueMs) && dueMs < nowMs;
+}
+
+export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
@@ -170,6 +179,7 @@ export default function TodoItem({ todo, onUpdated, onDeleted }: TodoItemProps) 
 
 
   const formattedDue = todo.due_at ? formatDueAt(todo.due_at) : null;
+  const overdue = isTodoOverdue(todo, nowMs);
 
   if (isEditing) {
     return (
@@ -291,9 +301,11 @@ export default function TodoItem({ todo, onUpdated, onDeleted }: TodoItemProps) 
 
   return (
     <li
-      className={`group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-slate-300 hover:shadow-sm ${
-        isPending ? "opacity-65" : ""
-      }`}
+      className={`group rounded-2xl border p-4 shadow-xs transition hover:shadow-sm ${
+        overdue
+          ? "border-rose-200/90 bg-rose-50/30 hover:border-rose-300"
+          : "border-slate-200/80 bg-white hover:border-slate-300"
+      } ${isPending ? "opacity-65" : ""}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -370,9 +382,19 @@ export default function TodoItem({ todo, onUpdated, onDeleted }: TodoItemProps) 
         <div className="mt-3 flex justify-end">
           <time
             dateTime={todo.due_at ?? undefined}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100/80 px-2.5 py-1 text-xs font-medium text-slate-600"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
+              overdue
+                ? "bg-rose-100/80 text-rose-700 ring-1 ring-rose-200/80"
+                : "bg-slate-100/80 text-slate-600"
+            }`}
           >
-            Due {formattedDue}
+            {overdue && (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-rose-500"
+              />
+            )}
+            {overdue ? `Overdue · ${formattedDue}` : `Due ${formattedDue}`}
           </time>
         </div>
       )}

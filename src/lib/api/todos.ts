@@ -1,7 +1,31 @@
-import type { CreateTodoInput, Todo, UpdateTodoInput } from "@/types/todo";
+import type {
+    CreateTodoInput,
+    Todo,
+    TodoQueryParams,
+    UpdateTodoInput,
+} from "@/types/todo";
 
-export async function getTodos(): Promise<Todo[]> {
-    const response = await fetch("/api/todos");
+export async function getTodos(params?: TodoQueryParams): Promise<Todo[]> {
+  
+   const searchParams = new URLSearchParams();
+    if(params?.status){
+        searchParams.set("status", params.status);
+    }
+     if(params?.priority){
+        searchParams.set("priority", params.priority);
+    }
+     if(params?.search?.trim()){
+        searchParams.set("search", params.search.trim());
+    }
+     if(params?.sort){
+        searchParams.set("sort", params.sort);
+    }
+
+    const query = searchParams.toString();
+
+    const url = query ? `/api/todos?${query}` : "/api/todos";
+    
+    const response = await fetch(url);
     let body: { data?: Todo[]; error?: string } | null = null;
 
     try{
