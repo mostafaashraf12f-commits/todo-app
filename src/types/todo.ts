@@ -1,4 +1,14 @@
 export type TodoPriority = 'low' | 'medium' | 'high';
+export type TodoStatusFilter = 'all' | 'active' | 'completed';
+export type TodoSort = 'due_at' | 'created_at';
+
+export interface TodoQueryParams {
+    status?: TodoStatusFilter;
+    priority?: TodoPriority;
+    search?: string;
+    sort?: TodoSort;
+}
+
 export interface Todo{
     id: string;
     title: string;

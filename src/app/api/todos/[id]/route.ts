@@ -96,7 +96,7 @@ export async function PATCH(
      return NextResponse.json({ error: "No updatable fields provided" }, {status: 400});
 
   const supabase = await createClient();
-  let query = supabase.from("todos").update(updates).eq("id",id).select().maybeSingle();
+  const query = supabase.from("todos").update(updates).eq("id",id).select().maybeSingle();
   const { data, error } = await query;
  
   if (error) {
