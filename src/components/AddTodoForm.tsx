@@ -13,6 +13,7 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TodoPriority>("medium");
   const [dueAt, setDueAt] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -21,7 +22,7 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
     if(isSubmitting) return;
 
     if(!title.trim()){
-      setFormError("title is required");
+      setFormError("Title is required.");
       return;
     }
     let due_at: string | null = null;
@@ -44,9 +45,10 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
       setDescription("");
       setPriority("medium");
       setDueAt("");
+      setFormKey((k) => k + 1);
      }
      catch(err){
-      setFormError(err instanceof Error ? err.message: "failed to create todo");
+      setFormError(err instanceof Error ? err.message: "Failed to create todo");
      }
      finally{
       setIsSubmitting(false);
@@ -57,7 +59,7 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
   return (
     <section
       aria-labelledby="add-todo-heading"
-      className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 sm:p-6"
+      className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/5 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between">
         <h2
@@ -71,7 +73,7 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
         </span>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form key={formKey} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <label
             htmlFor="todo-title"
@@ -83,13 +85,22 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
             id="todo-title"
             name="title"
             type="text"
+            inputMode="text"
+            enterKeyHint="next"
+            autoCapitalize="sentences"
+            autoCorrect="on"
+            spellCheck
+            autoComplete="off"
             required
             maxLength={120}
             disabled={isSubmitting}
             placeholder="e.g. Finish Phase 4 UI drills"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60 user-invalid:border-rose-400"
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (formError) setFormError(null);
+            }}
+            className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60 user-invalid:border-rose-400"
           />
         </div>
 
@@ -106,11 +117,15 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
             name="description"
             rows={2}
             maxLength={500}
+            enterKeyHint="enter"
+            autoCapitalize="sentences"
+            autoCorrect="on"
+            spellCheck
             disabled={isSubmitting}
             placeholder="Add extra notes, links, or details..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="block w-full resize-y rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+            className="block min-h-20 w-full touch-manipulation resize-y rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base leading-relaxed text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </div>
 
@@ -128,7 +143,7 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
               disabled={isSubmitting}
               value={priority}
               onChange={(e) => setPriority(e.target.value as TodoPriority)}
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+              className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -150,8 +165,11 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
               type="datetime-local"
               disabled={isSubmitting}
               value={dueAt}
-              onChange={(e) => setDueAt(e.target.value)}
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+              onChange={(e) => {
+                setDueAt(e.target.value);
+                if (formError) setFormError(null);
+              }}
+              className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
         </div>
@@ -173,8 +191,14 @@ export default function AddTodoForm({ onTodoCreated }: AddTodoFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs shadow-indigo-600/20 transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400"
+            className="inline-flex min-h-12 w-full touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs shadow-indigo-600/20 transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400 sm:w-auto"
           >
+            {isSubmitting && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+            )}
             {isSubmitting ? "Adding..." : "Add Todo"}
           </button>
         </div>

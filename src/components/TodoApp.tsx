@@ -20,7 +20,7 @@ const STATUS_OPTIONS: { value: TodoStatusFilter; label: string }[] = [
 
 export default function TodoApp() {
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -30,6 +30,12 @@ export default function TodoApp() {
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState<TodoSort>("due_at");
+
+  const requestKey = `${reloadCount}|${status}|${priority}|${debouncedSearch}|${sort}`;
+  const isInitialLoading = settledKey === null;
+  const isSearchPending = searchInput.trim() !== debouncedSearch;
+  const isFetching = settledKey !== requestKey;
+  const isUpdating = !isInitialLoading && (isFetching || isSearchPending);
 
   // Keeps `nowMs` ticking every minute so tasks turn overdue automatically if the tab stays open.
   useEffect(() => {
@@ -50,7 +56,12 @@ export default function TodoApp() {
     let cancelled = false;
     async function fetchList() {
       try {
-        const data = await getTodos({status, priority: priority === "all" ? undefined : priority, search: debouncedSearch || undefined, sort});
+        const data = await getTodos({
+          status,
+          priority: priority === "all" ? undefined : priority,
+          search: debouncedSearch || undefined,
+          sort,
+        });
         if (!cancelled) {
           setTodos(data);
           setNowMs(Date.now());
@@ -62,7 +73,7 @@ export default function TodoApp() {
         }
       } finally {
         if (!cancelled) {
-          setIsLoading(false);
+          setSettledKey(requestKey);
         }
       }
     }
@@ -70,7 +81,7 @@ export default function TodoApp() {
     return () => {
       cancelled = true;
     };
-  }, [reloadCount, status, priority,debouncedSearch,sort]);
+  }, [requestKey, status, priority, debouncedSearch, sort]);
 
 
   const hasActiveFilters =
@@ -84,7 +95,6 @@ export default function TodoApp() {
   }
 
   function handleRetry() {
-    setIsLoading(true);
     setError(null);
     setReloadCount((prev) => prev + 1);
   }
@@ -113,7 +123,7 @@ export default function TodoApp() {
           <div
             role="group"
             aria-label="Filter by status"
-            className="inline-flex rounded-xl bg-slate-100/90 p-1"
+            className="grid w-full grid-cols-3 rounded-xl bg-slate-100/90 p-1 sm:inline-flex sm:w-auto"
           >
             {STATUS_OPTIONS.map((option) => {
               const isSelected = status === option.value;
@@ -123,7 +133,7 @@ export default function TodoApp() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setStatus(option.value)}
-                  className={`min-h-9 cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                  className={`min-h-11 touch-manipulation cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:min-h-9 sm:py-1.5 ${
                     isSelected
                       ? "bg-white text-indigo-700 shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -135,15 +145,30 @@ export default function TodoApp() {
             })}
           </div>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="min-h-9 cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            >
-              Clear filters
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {isUpdating && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"
+                />
+                Updating...
+              </span>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="min-h-10 touch-manipulation cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:min-h-9"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
@@ -154,19 +179,35 @@ export default function TodoApp() {
             >
               Search
             </label>
-            <input
-              id="filter-search"
-              name="search"
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search title or description..."
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="search"
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
-            />
+            <div className="relative">
+              <input
+                id="filter-search"
+                name="search"
+                type="search"
+                inputMode="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search title or description..."
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="search"
+                className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 py-2 pr-11 pl-3.5 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchInput("");
+                    setDebouncedSearch("");
+                  }}
+                  className="absolute inset-y-1 right-1 inline-flex min-w-10 touch-manipulation cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                >
+                  ×
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="space-y-1 sm:col-span-3">
@@ -181,7 +222,7 @@ export default function TodoApp() {
               name="priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value as PriorityFilter)}
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+              className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
             >
               <option value="all">All</option>
               <option value="high">High</option>
@@ -202,7 +243,7 @@ export default function TodoApp() {
               name="sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as TodoSort)}
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+              className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
             >
               <option value="due_at">Due date</option>
               <option value="created_at">Newest first</option>
@@ -211,11 +252,31 @@ export default function TodoApp() {
         </div>
       </search>
 
-      <section aria-label="Todo list" className="space-y-3">
-        {isLoading ? (
-          <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-8 text-sm text-slate-500 shadow-xs">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
-            Loading todos...
+      <section
+        aria-label="Todo list"
+        aria-busy={isInitialLoading || isUpdating}
+        className="space-y-3"
+      >
+        {isUpdating && (
+          <div
+            aria-hidden="true"
+            className="h-1 w-full overflow-hidden rounded-full bg-indigo-100"
+          >
+            <div className="animate-loading-bar h-full w-1/3 rounded-full bg-indigo-600" />
+          </div>
+        )}
+
+        {isInitialLoading || (isUpdating && todos.length === 0) ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-8 text-sm text-slate-500 shadow-xs"
+          >
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"
+            />
+            {isInitialLoading ? "Loading todos..." : "Updating todos..."}
           </div>
         ) : error ? (
           <div
@@ -226,7 +287,7 @@ export default function TodoApp() {
             <button
               type="button"
               onClick={handleRetry}
-              className="shrink-0 cursor-pointer rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+              className="min-h-10 shrink-0 touch-manipulation cursor-pointer rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
             >
               Retry
             </button>
@@ -243,7 +304,7 @@ export default function TodoApp() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="mt-4 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-indigo-600 shadow-xs transition hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="mt-4 inline-flex min-h-11 touch-manipulation cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-indigo-600 shadow-xs transition hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 Clear filters
               </button>
@@ -257,7 +318,11 @@ export default function TodoApp() {
             </div>
           )
         ) : (
-          <>
+          <div
+            className={`space-y-3 transition-opacity duration-150 ${
+              isUpdating ? "pointer-events-none opacity-55" : "opacity-100"
+            }`}
+          >
             <div className="flex items-center justify-between px-1">
               <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
                 Tasks
@@ -277,7 +342,7 @@ export default function TodoApp() {
                 />
               ))}
             </ul>
-          </>
+          </div>
         )}
       </section>
     </div>

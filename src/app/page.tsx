@@ -3,7 +3,7 @@ import TodoApp from "@/components/TodoApp";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-10 text-slate-900 sm:px-6 sm:py-14">
+    <main className="relative min-h-dvh overflow-x-clip bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 sm:py-14">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.14),_transparent_70%)]"

@@ -196,12 +196,21 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
               id={`edit-title-${todo.id}`}
               name="title"
               type="text"
+              inputMode="text"
+              enterKeyHint="next"
+              autoCapitalize="sentences"
+              autoCorrect="on"
+              spellCheck
+              autoComplete="off"
               required
               maxLength={120}
               disabled={isPending}
               value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+              onChange={(e) => {
+                setEditTitle(e.target.value);
+                if (rowError) setRowError(null);
+              }}
+              className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
@@ -217,11 +226,15 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
               name="description"
               rows={2}
               maxLength={500}
+              enterKeyHint="enter"
+              autoCapitalize="sentences"
+              autoCorrect="on"
+              spellCheck
               disabled={isPending}
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
               placeholder="Optional notes..."
-              className="block w-full resize-y rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+              className="block min-h-20 w-full touch-manipulation resize-y rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base leading-relaxed text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
@@ -239,7 +252,7 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
                 disabled={isPending}
                 value={editPriority}
                 onChange={(e) => setEditPriority(e.target.value as TodoPriority)}
-                className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+                className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -260,8 +273,11 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
                 type="datetime-local"
                 disabled={isPending}
                 value={editDueAt}
-                onChange={(e) => setEditDueAt(e.target.value)}
-                className="block min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+                onChange={(e) => {
+                  setEditDueAt(e.target.value);
+                  if (rowError) setRowError(null);
+                }}
+                className="block min-h-12 w-full touch-manipulation rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           </div>
@@ -277,20 +293,26 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               onClick={cancelEditing}
               disabled={isPending}
-              className="min-h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 w-full touch-manipulation cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:w-auto"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="min-h-10 cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400"
+              className="inline-flex min-h-11 w-full touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400 sm:min-h-10 sm:w-auto"
             >
+              {isPending && (
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                />
+              )}
               {isPending ? "Saving..." : "Save changes"}
             </button>
           </div>
@@ -362,7 +384,7 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
             type="button"
             onClick={startEditing}
             disabled={isPending}
-            className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-9 touch-manipulation cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Edit
           </button>
@@ -371,7 +393,7 @@ export default function TodoItem({ todo, nowMs, onUpdated, onDeleted }: TodoItem
             type="button"
             onClick={openDeleteDialog}
             disabled={isPending}
-            className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-9 touch-manipulation cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? "..." : "Delete"}
           </button>
